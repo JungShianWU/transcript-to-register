@@ -1,0 +1,42 @@
+# 部署到 GitHub Pages：把 dist/ 的單一 HTML 放到網站根目錄當 index.html，
+# 讓網址縮短為 https://jungshianwu.github.io/transcript-to-register/
+# 同時保留 dist/ 原路徑，既有連結不會失效。
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prepare site
+        run: |
+          mkdir -p _site/dist
+          cp -R dist/. _site/dist/
+          cp "dist/謄本轉地號清冊.html" _site/index.html
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - id: deployment
+        uses: actions/deploy-pages@v4
